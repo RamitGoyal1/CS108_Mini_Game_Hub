@@ -1,4 +1,4 @@
-This project is being created by Ramit Goyal (25B1049) and Pranav Raj (25B0923), first year students from Department of Computer Science and Engineering, IIT Bombay.
+This project is being created by Ramit Goyal (25B1049) and Pranav Raj (25B1023), first year students from Department of Computer Science and Engineering, IIT Bombay.
 # Mini Game Hub
 
 ## Overview
