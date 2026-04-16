@@ -84,10 +84,10 @@ while running:
         elif event.type == pygame.MOUSEBUTTONDOWN:
             mouse_pos = event.pos
             if option1_rect.collidepoint(mouse_pos):
-                game = TicTacToe(p1, p2)
+               # TODO
                 game.play(display, h3, White, Red, Blue)
             elif option2_rect.collidepoint(mouse_pos):
                 game = ConnectFour(p1, p2)
-                game.play(display, h3, White, Red, Blue)
+                #TODO
             elif option3_rect.collidepoint(mouse_pos):
                 
