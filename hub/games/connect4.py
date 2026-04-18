@@ -1,89 +1,136 @@
-from game import Boardgame
+import datetime
+
+from game import BoardGame
 import numpy as np
 import pygame
 import time
 from pygame.locals import *
-#colours 
+import os
+
+#define design attributes
 Blue=(0,0,255)
 Black=(0,0,0)
 White=(255,255,255)
 Red=(255,0,0)
+Yellow=(255,255,0)
+Green=(0,255,0)
 
-#assign colours
-fill_colour=
-rect=
-rect_outline=
-lines=
-circle_outline=
-p1_colour=
-p2_colour=
-p0_colour=
-#design attributes
-radius=
-windowsize=
-gamesize=
+#assign design attributes
+fill_colour=Blue
+rect=Blue
+rect_outline= Yellow
+lines= Black
+circle_outline= Yellow
+p1_colour=Red
+p2_colour=Green
+p0_colour=White
+cell_size=100
+radius=40
+windowsize=(700,700)
+gamesize=700
+topleft=(0,0)
+boardsize=(gamesize,gamesize)
 
-#defining child class for specific game
-class Connectfour(BoardGame):
-    #edit __init__
-    def __init__(self,p1,p2):
-        super().__init__(self,p1,p2,7,7,"ConnectFour")
-        self.cell_size=100
-        self.running=True 
-    def move(self,colno,display):
-        col=self.board[:,colno]
-        try:
-            index = col.index(0)
-            col[index]=self.turn
-            self.board[index,colno]=self.turn
-            player_circle = pygame.draw.circle(display, p1_colour if self.turn==1 else p2_colour,centerpos(index,colno),radius)
-            pygame.display.update()
-            self.switch_turn()
-        except ValueError:
-            pass #no zero was found player move not changed
+#finding the colno for a mouse click
+def colno(mousepos):
+    x=mousepos[0]
+    col=(x-topleft[0])//cell_size #find the column number that is clicked on
+    if col < 0 or col >= 7: #if clicked outisde board (cannot happen right now but might if i try to make the game full screen)
+        return None
+    return int(col)
 
-    def check_win(self):
-        #check horizontal
-        b=np.array(self.board)==self.turn
-        winmatrix=b[:,0:4] & b[:,1:5] & b[:,2:6] & b[:,3:7]
+def centerpos(row,col): #will use this for colouring the circles 
+    x=topleft[0]+col*cell_size+cell_size//2 
+    y=topleft[1]+row*cell_size+cell_size//2
+    return (x,y)
+
+class Connect4(BoardGame): #children class 
+    def __init__(self,p1,p2): 
+        super().__init__(p1,p2,7,7,"ConnectFour")
+        self.cell_size=cell_size
+        self.running=True
+
+    def move(self,colno,display): #gets triggered if player clicks on the board
+        if colno is None: #illegal click
+            return 
+        col = self.board[:,colno]
+    
+        if np.where(col==0)[0].size==0: #check if there is empty cell
+            return 
+            
+        index=np.where(col==0)[0][-1] #find first empty cell from the bottom
+        self.board[index][colno]=self.turn #fill the board with the player's move
+        
+        pygame.draw.circle(display, p1_colour if self.turn==1 else p2_colour,centerpos(index,colno),radius) #update board display
+        pygame.display.update()
+
+    def won(self, display, r1, c1, r2, c2): #this function is called when someone wins used to draw winning line and win action (will call leaderboard.sh here later)
+        start_pos = centerpos(r1, c1) #start of winning line
+        end_pos = centerpos(r2, c2) #end of winning line
+        pygame.draw.line(display, White, start_pos, end_pos, 10) 
+        
+        winner_name = self.p1 if self.turn == 1 else self.p2 
+        loser_name = self.p2 if self.turn == 1 else self.p1
+        self.winner = self.turn
+        self.running = False
+        
+        font = pygame.font.SysFont(None, 70)
+        text = font.render(f"{winner_name} wins!", True, White, Black)
+        text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
+        display.blit(text, text_rect)
+        pygame.display.update()
+        #udpate history.csv file 
+        with open('history.csv', 'a') as f:
+            f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
+        time.sleep(3)
+        os.system('bash hub/leaderboard.sh ConnectFour') #call the leaderboard script 
+
+        return winner_name
+
+    def check_win(self, display):
+        b=np.array(self.board)==self.turn  
+        
+        winmatrix=b[:,0:4] & b[:,1:5] & b[:,2:6] & b[:,3:7] 
         if winmatrix.any():
-            self.winner=self.turn
-            self.running=False
-            return self.p1 if self.turn==1 else self.p2
-        #check vertical
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0], c[0], r[0], c[0]+3)
+            
         winmatrix=b[0:4,:] & b[1:5,:] & b[2:6,:] & b[3:7,:]
         if winmatrix.any():
-            self.winner=self.turn
-            self.running=False
-            return self.p1 if self.turn==1 else self.p2
-        #check diagonals
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0], c[0], r[0]+3, c[0])
+            
         winmatrix=b[0:4,0:4] & b[1:5,1:5] & b[2:6,2:6] & b[3:7,3:7]
         if winmatrix.any():
-            self.winner=self.turn
-            self.running=False
-            return self.p1 if self.turn==1 else self.p2
-        #check anti diagonals
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0], c[0], r[0]+3, c[0]+3)
+            
         winmatrix=b[3:7,0:4] & b[2:6,1:5] & b[1:5,2:6] & b[0:4,3:7]
         if winmatrix.any(): 
-            self.winner=self.turn
-            self.running=False
-            return self.p1 if self.turn==1 else self.p2
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0]+3, c[0], r[0], c[0]+3)
+            
+        self.switch_turn()  
         return None 
     def gameloop(self):
         display = pygame.display.set_mode(windowsize)
-        #size tuple to be declared
+        
         pygame.draw.rect(display,rect,(topleft[0],topleft[1],boardsize[0],boardsize[1]))
         for r in range(7):
             for c in range(7):
                 pygame.draw.circle(display,p0_colour,centerpos(r,c),radius)
-                #implement centerpos returns a tuple that has center position
+                
+        pygame.display.update()
+                
         while(self.running):
             for event in pygame.event.get():
                 if event.type==QUIT:
+                    self.running = False
                     pygame.quit()
+                    return
                 elif self.running and event.type==pygame.MOUSEBUTTONDOWN:
                     mousepos=event.pos
-                    colno= #todo supposed to find the col that is clicked on 
-                    self.move(colno,display)
-                    self.check_win()
-                    
+                    clicked_col = colno(mousepos)
+                    if clicked_col is not None:
+                        self.move(clicked_col,display)
+                        self.check_win(display)
