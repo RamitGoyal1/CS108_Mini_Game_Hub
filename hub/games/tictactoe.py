@@ -142,4 +142,15 @@ class TicTacToe(BoardGame): # children class
             
         pygame.display.update()
 
-        #some part remaining
+        while self.running:
+            for event in pygame.event.get():
+                if event.type == QUIT:
+                    self.running = False
+                    pygame.quit()
+                    return
+                elif self.running and event.type == pygame.MOUSEBUTTONDOWN:
+                    mousepos = event.pos
+                    clicked_row, clicked_col = get_row_col(mousepos)
+                    if clicked_row is not None and clicked_col is not None:
+                        self.move(clicked_row, clicked_col, display)
+                        self.check_win(display)
