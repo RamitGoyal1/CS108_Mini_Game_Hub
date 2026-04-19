@@ -70,4 +70,30 @@ class TicTacToe(BoardGame): # children class
             
         pygame.display.update()
 
+    # function for post win functionality
+    def won(self, display, r1, c1, r2, c2): # this function is called when someone wins
+        start_pos = centerpos(r1, c1) 
+        end_pos = centerpos(r2, c2) 
+        pygame.draw.line(display, Black, start_pos, end_pos, 10) 
+        
+        winner_name = self.p1 if self.turn == 1 else self.p2 
+        loser_name = self.p2 if self.turn == 1 else self.p1
+        self.winner = self.turn
+        self.running = False
+        
+        font = pygame.font.SysFont(None, 70)
+        text = font.render(f"{winner_name} wins!", True, Black, White)
+        text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
+        display.blit(text, text_rect)
+        pygame.display.update()
+        
+        # update history.csv file 
+        with open('history.csv', 'a') as f:
+            f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
+        time.sleep(3)
+        os.system('bash hub/leaderboard.sh TicTacToe') # call the leaderboard script 
+
+        return winner_name
+
+    # win condition
     
