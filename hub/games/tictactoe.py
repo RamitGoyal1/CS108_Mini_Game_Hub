@@ -32,3 +32,9 @@ def get_row_col(mousepos):
     if col < 0 or col >= 10 or row < 0 or row >= 10:
         return None, None
     return int(row), int(col)
+
+# function for center position 
+def centerpos(row, col): # will use this for centering X and O
+    x = topleft[0] + col * cell_size + cell_size // 2
+    y = topleft[1] + row * cell_size + cell_size // 2
+    return (x, y)
