@@ -96,4 +96,35 @@ class TicTacToe(BoardGame): # children class
         return winner_name
 
     # win condition
-    
+    def check_win(self, display):
+        # Players need 5 marks in a row to win 
+        # Checked using array operations instead of manual loops
+        b = np.array(self.board) == self.turn  
+        
+        # Horizontal win check
+        winmatrix = b[:, 0:6] & b[:, 1:7] & b[:, 2:8] & b[:, 3:9] & b[:, 4:10]
+        if winmatrix.any():
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0], c[0], r[0], c[0]+4)
+            
+        # Vertical win check
+        winmatrix = b[0:6, :] & b[1:7, :] & b[2:8, :] & b[3:9, :] & b[4:10, :]
+        if winmatrix.any():
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0], c[0], r[0]+4, c[0])
+            
+        # Main diagonal win check 
+        winmatrix = b[0:6, 0:6] & b[1:7, 1:7] & b[2:8, 2:8] & b[3:9, 3:9] & b[4:10, 4:10]
+        if winmatrix.any():
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0], c[0], r[0]+4, c[0]+4)
+            
+        # Anti-diagonal win check 
+        winmatrix = b[4:10, 0:6] & b[3:9, 1:7] & b[2:8, 2:8] & b[1:7, 3:9] & b[0:6, 4:10]
+        if winmatrix.any(): 
+            r, c = np.where(winmatrix)
+            return self.won(display, r[0]+4, c[0], r[0], c[0]+4)
+            
+        self.switch_turn()  
+        return None
+        
