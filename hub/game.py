@@ -81,7 +81,7 @@ def main():
                 mouse_pos = event.pos
                 if option1_rect.collidepoint(mouse_pos):
                     game = TicTacToe(p1, p2)
-                    game.play(display, h3, White, Red, Blue)
+                    game.gameloop()
                 elif option2_rect.collidepoint(mouse_pos):
                     game = Connect4(p1, p2)
                     game.gameloop()
