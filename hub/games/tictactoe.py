@@ -38,3 +38,6 @@ def centerpos(row, col): # will use this for centering X and O
     x = topleft[0] + col * cell_size + cell_size // 2
     y = topleft[1] + row * cell_size + cell_size // 2
     return (x, y)
+
+class TicTacToe(BoardGame): # children class
+    # functions inside class TicTacToe
