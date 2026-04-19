@@ -41,3 +41,33 @@ def centerpos(row, col): # will use this for centering X and O
 
 class TicTacToe(BoardGame): # children class
     # functions inside class TicTacToe
+
+    # __init__
+    def __init__(self, p1, p2): 
+        # Played on a 10x10 board 
+        super().__init__(p1, p2, 10, 10, "TicTacToe")
+        self.cell_size = cell_size
+        self.running = True
+
+    # game move
+    def move(self, row, col, display): # gets triggered if player clicks on the board
+        if row is None or col is None: # illegal click
+            return 
+        
+        if self.board[row][col] != 0: # check if cell is empty
+            return 
+            
+        self.board[row][col] = self.turn # fill the board with the player's move
+        
+        # Draw X or O
+        center = centerpos(row, col)
+        offset = cell_size // 3
+        if self.turn == 1: # logic for drawing the cross
+            pygame.draw.line(display, p1_colour, (center[0] - offset, center[1] - offset), (center[0] + offset, center[1] + offset), 5)
+            pygame.draw.line(display, p1_colour, (center[0] - offset, center[1] + offset), (center[0] + offset, center[1] - offset), 5)
+        else: # logic for drawing the circle
+            pygame.draw.circle(display, p2_colour, center, offset, 5)
+            
+        pygame.display.update()
+
+    
