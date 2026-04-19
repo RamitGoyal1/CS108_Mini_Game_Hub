@@ -22,3 +22,13 @@ cell_size = 60
 windowsize = (600, 600)
 boardsize = (600, 600)
 topleft = (0, 0)
+
+# finding the row and col for a mouse click
+def get_row_col(mousepos):
+    x = mousepos[0]
+    y = mousepos[1]
+    col = (x - topleft[0]) // cell_size
+    row = (y - topleft[1]) // cell_size
+    if col < 0 or col >= 10 or row < 0 or row >= 10:
+        return None, None
+    return int(row), int(col)
