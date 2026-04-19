@@ -128,3 +128,18 @@ class TicTacToe(BoardGame): # children class
         self.switch_turn()  
         return None
         
+    # game loop
+    def gameloop(self):
+        display = pygame.display.set_mode(windowsize)
+        display.fill(bg_colour)
+        
+        # Draw the 10x10 grid
+        for i in range(1, 10):
+            # Horizontal lines
+            pygame.draw.line(display, line_colour, (0, i * cell_size), (windowsize[0], i * cell_size), 2)
+            # Vertical lines
+            pygame.draw.line(display, line_colour, (i * cell_size, 0), (i * cell_size, windowsize[1]), 2)
+            
+        pygame.display.update()
+
+        #some part remaining
