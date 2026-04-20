@@ -23,3 +23,13 @@ windowsize = (640, 640)
 boardsize = (640, 640)
 topleft = (0, 0)
 radius = 35
+
+# function find what box mouse touch
+def get_row_col(mousepos):
+    x = mousepos[0]
+    y = mousepos[1]
+    col = (x - topleft[0]) // cell_size
+    row = (y - topleft[1]) // cell_size
+    if col < 0 or col >= 8 or row < 0 or row >= 8:
+        return None, None # mouse go outside, of no use here
+    return int(row), int(col)
