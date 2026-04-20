@@ -106,3 +106,17 @@ class Othello(BoardGame): # baby class from big BoardGame
                     pygame.draw.circle(display, p2_colour, centerpos(r, c), radius)
                     
         pygame.display.update() # show to human eyes
+
+# do the move when click
+    def move(self, row, col, display):
+        flips = self.get_flips(row, col, self.turn)
+        if not flips:
+            return False # bad click, no enemy trapped
+
+        # good click! put piece and flip enemies
+        self.board[row][col] = self.turn
+        for r, c in flips:
+            self.board[r][c] = self.turn
+            
+        self.draw_board(display)
+        return True
