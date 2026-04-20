@@ -41,4 +41,15 @@ def centerpos(row, col):
     return (x, y)
 
 class Othello(BoardGame): # baby class from big BoardGame
-    # to be continued
+    def __init__(self, p1, p2): 
+        # game have 8x8 squares
+        super().__init__(p1, p2, 8, 8, "Othello")
+        self.cell_size = cell_size
+        self.running = True
+        
+        # start game put 4 circles in middle
+        # 1 is black guy, 2 is white guy
+        self.board[3][3] = 2
+        self.board[3][4] = 1
+        self.board[4][3] = 1
+        self.board[4][4] = 2
