@@ -172,3 +172,21 @@ class Othello(BoardGame): # baby class from big BoardGame
                 
         return None
         
+# big circle loop of game
+    def gameloop(self):
+        display = pygame.display.set_mode(windowsize)
+        self.draw_board(display)
+                
+        while self.running: # keep going until stop
+            for event in pygame.event.get():
+                if event.type == QUIT:
+                    self.running = False
+                    pygame.quit() # bye bye window
+                    return
+                elif self.running and event.type == pygame.MOUSEBUTTONDOWN:
+                    mousepos = event.pos
+                    clicked_row, clicked_col = get_row_col(mousepos)
+                    if clicked_row is not None and clicked_col is not None:
+                        # if click is good move, check if game over
+                        if self.move(clicked_row, clicked_col, display):
+                            self.check_win(display)
