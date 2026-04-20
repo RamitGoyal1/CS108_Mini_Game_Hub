@@ -154,3 +154,21 @@ class Othello(BoardGame): # baby class from big BoardGame
         os.system('bash hub/leaderboard.sh Othello') # shout to bash script 
 
         return winner_name
+
+# look if game over
+    def check_win(self, display):
+        self.switch_turn() # give turn to other guy
+        
+        # if other guy cannot move, we skip him!
+        if not self.has_valid_move(self.turn):
+            self.switch_turn() # skip! back to first guy
+            
+            # if first guy also cannot move, game die
+            if not self.has_valid_move(self.turn):
+                # numpy magic do counting, no loops!
+                p1_score = np.sum(self.board == 1)
+                p2_score = np.sum(self.board == 2)
+                return self.won(display, p1_score, p2_score)
+                
+        return None
+        
