@@ -87,3 +87,22 @@ class Othello(BoardGame): # baby class from big BoardGame
                 if self.get_flips(r, c, player):
                     return True # yes, player can play
         return False # oh no, player stuck
+
+# make the picture on screen
+    def draw_board(self, display):
+        display.fill(bg_colour) # paint whole thing green
+        
+        # draw lines so looks like grid
+        for i in range(1, 8):
+            pygame.draw.line(display, line_colour, (0, i * cell_size), (windowsize[0], i * cell_size), 2)
+            pygame.draw.line(display, line_colour, (i * cell_size, 0), (i * cell_size, windowsize[1]), 2)
+            
+        # put circles on board
+        for r in range(8):
+            for c in range(8):
+                if self.board[r][c] == 1:
+                    pygame.draw.circle(display, p1_colour, centerpos(r, c), radius)
+                elif self.board[r][c] == 2:
+                    pygame.draw.circle(display, p2_colour, centerpos(r, c), radius)
+                    
+        pygame.display.update() # show to human eyes
