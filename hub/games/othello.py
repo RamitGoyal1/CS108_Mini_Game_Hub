@@ -78,3 +78,12 @@ class Othello(BoardGame): # baby class from big BoardGame
                 flips.extend(path)
                 
         return flips
+
+# ask if player can do any move
+    def has_valid_move(self, player):
+        # TA say we can loop here, so we loop!
+        for r in range(8):
+            for c in range(8):
+                if self.get_flips(r, c, player):
+                    return True # yes, player can play
+        return False # oh no, player stuck
