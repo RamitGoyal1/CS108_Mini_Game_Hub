@@ -39,3 +39,6 @@ def centerpos(row, col):
     x = topleft[0] + col * cell_size + cell_size // 2
     y = topleft[1] + row * cell_size + cell_size // 2
     return (x, y)
+
+class Othello(BoardGame): # baby class from big BoardGame
+    # to be continued
