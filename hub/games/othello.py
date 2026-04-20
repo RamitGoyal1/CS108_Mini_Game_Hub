@@ -53,3 +53,28 @@ class Othello(BoardGame): # baby class from big BoardGame
         self.board[3][4] = 1
         self.board[4][3] = 1
         self.board[4][4] = 2
+
+# look for enemy to flip over
+    def get_flips(self, row, col, player):
+        # if box not empty, no put piece here!
+        if self.board[row][col] != 0:
+            return []
+        
+        flips = []
+        opponent = 3 - player
+        # look all 8 ways like spider
+        directions = [(0,1), (1,0), (0,-1), (-1,0), (1,1), (-1,-1), (1,-1), (-1,1)]
+        
+        for dr, dc in directions:
+            r, c = row + dr, col + dc
+            path = []
+            # walk until no more enemy
+            while 0 <= r < 8 and 0 <= c < 8 and self.board[r][c] == opponent:
+                path.append((r, c))
+                r += dr
+                c += dc
+            # if find own piece after enemy, we trap them!
+            if path and 0 <= r < 8 and 0 <= c < 8 and self.board[r][c] == player:
+                flips.extend(path)
+                
+        return flips
