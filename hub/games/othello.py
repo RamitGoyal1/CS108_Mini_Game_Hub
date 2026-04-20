@@ -147,4 +147,10 @@ class Othello(BoardGame): # baby class from big BoardGame
         display.blit(text, text_rect)
         pygame.display.update()
 
-        # write in file remains
+        # write in file for memory
+        with open('history.csv', 'a') as f:
+            f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
+        time.sleep(3) # wait little bit
+        os.system('bash hub/leaderboard.sh Othello') # shout to bash script 
+
+        return winner_name
