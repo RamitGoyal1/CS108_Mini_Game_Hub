@@ -120,3 +120,31 @@ class Othello(BoardGame): # baby class from big BoardGame
             
         self.draw_board(display)
         return True
+
+# someone finish game
+    def won(self, display, p1_score, p2_score):
+        # who have more pieces?
+        if p1_score > p2_score:
+            winner_name = self.p1
+            loser_name = self.p2
+        elif p2_score > p1_score:
+            winner_name = self.p2
+            loser_name = self.p1
+        else:
+            winner_name = "Draw"
+            loser_name = "Draw" # both same!
+
+        self.winner = winner_name
+        self.running = False # stop the game loop
+        
+        font = pygame.font.SysFont(None, 70)
+        if winner_name == "Draw":
+            text = font.render("It's a Tie!", True, Red, White)
+        else:
+            text = font.render(f"{winner_name} wins!", True, Red, White) # make big text
+            
+        text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
+        display.blit(text, text_rect)
+        pygame.display.update()
+
+        # write in file remains
