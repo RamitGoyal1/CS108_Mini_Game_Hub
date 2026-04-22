@@ -94,5 +94,5 @@ def main():
 if __name__ == "__main__":
     from games.connect4 import Connect4
     from games.tictactoe import TicTacToe
-    #from games.othello import Othello  
+    from games.othello import Othello  
     main()
