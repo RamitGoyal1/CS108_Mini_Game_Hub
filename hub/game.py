@@ -87,6 +87,7 @@ def main():
                     game.gameloop()
                 elif option3_rect.collidepoint(mouse_pos):
                     game = Othello(p1, p2)
+                    game.gameloop()
                 elif option4_rect.collidepoint(mouse_pos):
                     running = False
                     pygame.quit()
