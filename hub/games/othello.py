@@ -104,7 +104,23 @@ class Othello(BoardGame): # baby class from big BoardGame
                     pygame.draw.circle(display, p1_colour, centerpos(r, c), radius)
                 elif self.board[r][c] == 2:
                     pygame.draw.circle(display, p2_colour, centerpos(r, c), radius)
-                    
+        
+        valid_moves = []
+        for r in range(8):
+            for c in range(8):
+                if self.get_flips(r, c, self.turn):
+                    valid_moves.append((r, c))
+
+        for r in range(8):
+            for c in range(8):
+                center = centerpos(r, c)
+                if self.board[r][c] == 1:
+                    pygame.draw.circle(display, p1_colour, center, radius)
+                elif self.board[r][c] == 2:
+                    pygame.draw.circle(display, p2_colour, center, radius)
+                # NEW: Draw a small hint for valid moves
+                elif (r, c) in valid_moves:
+                    pygame.draw.circle(display, (0, 100, 0), center, radius // 4) 
         pygame.display.update() # show to human eyes
 
 # do the move when click
@@ -169,7 +185,7 @@ class Othello(BoardGame): # baby class from big BoardGame
                 p1_score = np.sum(self.board == 1)
                 p2_score = np.sum(self.board == 2)
                 return self.won(display, p1_score, p2_score)
-                
+        
         return None
         
 # big circle loop of game
