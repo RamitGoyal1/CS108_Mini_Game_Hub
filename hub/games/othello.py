@@ -168,6 +168,15 @@ class Othello(BoardGame): # baby class from big BoardGame
         time.sleep(3) # wait little bit
         os.system('bash hub/leaderboard.sh Othello') # shout to bash script 
 
+        # we need to tell python to look one folder up for plot.py
+        import sys
+        sys.path.append("..") # this says "look in the parent folder too"
+        
+        try:
+            import plot
+            plot.show_stats()
+        except:
+            print("could not find or run plot.py")
         return winner_name
 
 # look if game over

@@ -88,4 +88,4 @@ authenticate_user 2
 echo "Launching game hub..."
 
 # Launch the Python game engine, passing both authenticated usernames as command-line arguments
-python3 game.py "$PLAYER1" "$PLAYER2"
+python3 hub/game.py "$PLAYER1" "$PLAYER2"

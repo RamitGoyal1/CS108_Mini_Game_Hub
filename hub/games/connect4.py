@@ -80,6 +80,31 @@ class Connect4(BoardGame): #children class
        
         self.winner = self.turn
         self.running = False
+<<<<<<< HEAD
+=======
+        
+        font = pygame.font.SysFont(None, 70)
+        text = font.render(f"{winner_name} wins!", True, White, Black)
+        text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
+        display.blit(text, text_rect)
+        pygame.display.update()
+        #udpate history.csv file 
+        with open('history.csv', 'a') as f:
+            f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
+        # run the bash script first
+        time.sleep(3)
+        os.system('bash hub/leaderboard.sh ConnectFour') #call the leaderboard script 
+        # we need to tell python to look one folder up for plot.py
+        import sys
+        sys.path.append("..") # this says "look in the parent folder too"
+        
+        try:
+            import plot
+            plot.show_stats()
+        except:
+            print("could not find or run plot.py")
+        return winner_name
+>>>>>>> 7261e3c7aea9d040d8dc3acb8391863af01f88cc
 
         super().won(display, r1, c1, r2, c2) #common win actions like updating leaderboard and showing win message
     def check_win(self, display):
