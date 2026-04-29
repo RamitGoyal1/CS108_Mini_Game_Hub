@@ -90,7 +90,7 @@ class TicTacToe(BoardGame): # children class
         # update history.csv file 
         with open('history.csv', 'a') as f:
             f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
-        time.sleep(3)
+        time.sleep(0.5)
         os.system('bash hub/leaderboard.sh TicTacToe') # call the leaderboard script 
 
         return winner_name

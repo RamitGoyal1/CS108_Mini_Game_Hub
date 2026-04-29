@@ -1,32 +1,36 @@
+
+#!/bin/bash
+
+# print the table header
 echo "________________LEADERBOARD______________"
 echo "-----------------CONNECT 4---------------"
-echo "|   PLAYER   | WINS | LOSSES | WIN/LOSS |"
+printf "| %-12s | %-5s | %-6s | %-10s |\n" "player" "wins" "loss" "w/l ratio"
 echo "-----------------------------------------"
-cut -f 1 -d ',' history.csv|uniq -u >players.txt
-touch wins.txt loss.txt final_leaderboard.txt
-while read -r line; do
-    grep  "ConnectFour" history.csv|cut -d ',' -f 1|grep -c $line>>wins.txt
-    grep  "ConnectFour" history.csv|cut -d ',' -f 2|grep -c $line>>loss.txt
-done < players.txt
-paste players.txt wins.txt loss.txt > leaderboard.txt
-while read -r line; do
-    wins=$(echo $line|cut -f 2 -d ' ')
-    losses=$(echo $line|cut -f 3 -d ' ')
-    if [[ $losses -eq 0 ]]; then
 
-        ratio="N/A"
+# get a unique list of players from the first column
+cut -f 1 -d ',' history.csv | sort | uniq > players.txt
+
+while read -r player; do
+    # count occurrences in winner and loser columns for connectfour
+    wins=$(grep "ConnectFour" history.csv | cut -d ',' -f 1 | grep -c "^$player$")
+    loss=$(grep "ConnectFour" history.csv | cut -d ',' -f 2 | grep -c "^$player$")
+
+    # handle division by zero and calculate ratio
+    if [[ $loss -eq 0 ]]; then
+        ratio="n/a"
     else
-        ratio=$(echo "scale=2; $wins / $losses" | bc)
+        ratio=$(echo "scale=2; $wins / $loss" | bc)
     fi
-    echo "$line $ratio" >> final_leaderboard.txt
-done < leaderboard.txt
-cat final_leaderboard.txt
 
-rm wins.txt loss.txt players.txt leaderboard.txt final_leaderboard.txt   
+    # print the aligned row
+    printf "| %-12s | %-5s | %-6s | %-10s |\n" "$player" "$wins" "$loss" "$ratio"
 
-     
-    
-    
+done < players.txt
+
+echo "-----------------------------------------"
+
+# remove temporary player list
+rm players.txt
 
 
 
