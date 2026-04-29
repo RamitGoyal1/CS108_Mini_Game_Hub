@@ -134,7 +134,6 @@ class Othello(BoardGame): # baby class from big BoardGame
         for r, c in flips:
             self.board[r][c] = self.turn
             
-        self.draw_board(display)
         return True
 
 # someone finish game
@@ -174,6 +173,8 @@ class Othello(BoardGame): # baby class from big BoardGame
 # look if game over
     def check_win(self, display):
         self.switch_turn() # give turn to other guy
+        self.draw_board(display)
+
         
         # if other guy cannot move, we skip him!
         if not self.has_valid_move(self.turn):
