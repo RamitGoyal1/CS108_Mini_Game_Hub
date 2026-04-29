@@ -41,6 +41,7 @@ def centerpos(row,col): #will use this for colouring the circles
 
 class Connect4(BoardGame): #children class 
     def __init__(self,p1,p2): 
+        # initialisation
         super().__init__(p1,p2,7,7,"ConnectFour")
         self.cell_size=cell_size
         self.running=True
@@ -81,24 +82,25 @@ class Connect4(BoardGame): #children class
         self.running = False
 
         super().won(display, r1, c1, r2, c2) #common win actions like updating leaderboard and showing win message
-    def check_win(self, display):
+    def check_win(self, display): # taking and of multiple numpy arrays
+        # masking array with respect to turn
         b=np.array(self.board)==self.turn  
-        
+        # horizontal
         winmatrix=b[:,0:4] & b[:,1:5] & b[:,2:6] & b[:,3:7] 
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0], c[0]+3)
-            
+        # vertical  
         winmatrix=b[0:4,:] & b[1:5,:] & b[2:6,:] & b[3:7,:]
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0]+3, c[0])
-            
+        # diagonal   
         winmatrix=b[0:4,0:4] & b[1:5,1:5] & b[2:6,2:6] & b[3:7,3:7]
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0]+3, c[0]+3)
-            
+        # anti diagonal   
         winmatrix=b[3:7,0:4] & b[2:6,1:5] & b[1:5,2:6] & b[0:4,3:7]
         if winmatrix.any(): 
             r, c = np.where(winmatrix)
@@ -110,22 +112,22 @@ class Connect4(BoardGame): #children class
     def gameloop(self):
         display = pygame.display.set_mode(windowsize) #set display 
         pygame.display.set_caption("Connect Four")
-        if(os.path.exists('hub/background.jpg')): #background image if exists
+        if(os.path.exists('hub/background.jpg')): # get background image if exists
             bg_img = pygame.image.load('hub/background.jpg')
             bg_img = pygame.transform.scale(bg_img, windowsize)
-        
+        # fonts for diff elements
         title_font = pygame.font.SysFont("georgia", 60, bold=True)
         turn_font = pygame.font.SysFont("georgia", 40, italic=True)
         button_font = pygame.font.SysFont("arial", 25, bold=True)
                 
         while(self.running):
-            # 1. Clear screen with background image or solid color
+            # clear screen with background image or solid color
             if bg_img:
                 display.blit(bg_img, (0,0))
             else:
                 display.fill(Black)
             
-            #game title 
+            # game title 
             game_title = title_font.render("CONNECT FOUR", True, DarkBlue)
             display.blit(game_title, (windowsize[0]//2 - game_title.get_width()//2, 30))
             
@@ -138,10 +140,10 @@ class Connect4(BoardGame): #children class
             text_rect = undo_text.get_rect(center=self.undo_rect.center)
             display.blit(undo_text, text_rect)
 
-            # Draw the game board rectangle
+            # draw the game board rectangle
             pygame.draw.rect(display,rect,(topleft[0],topleft[1],boardsize[0],boardsize[1]))
             
-            # Redraw the circles based on the current board state
+            # redraw the circles based on the current board state
             for r in range(7):
                 for c in range(7):
                     if self.board[r][c] == 1:
