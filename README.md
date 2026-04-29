@@ -1,30 +1,19 @@
-This project is being created by Ramit Goyal (25B1049) and Pranav Raj (25B1023), first year students from Department of Computer Science and Engineering, IIT Bombay.
-# Mini Game Hub
+# Multi-Game Hub (Connect4, TicTacToe, Othello)
 
-## Overview
-The Mini Game Hub is a secure, multi-user gaming platform that bridges system-level Bash scripting with a graphical Python application. It uses Bash to handle user registration and SHA-256 authenticated logins, which then automatically launches a Python (Pygame) engine. 
+By Ramit Goyal (25B1049) and Pranav raj (25B1023), first year IIT Bombay CSE students.
+A simple interactive game hub built with Python, Pygame, and Bash. This project includes user authentication, score tracking, and visual statistics.
 
-### Current Games
-* **Tic-Tac-Toe (Expanded):** Played on a 10x10 grid requiring 5-in-a-row to win.
-* **Connect Four:** Played on a 7x7 grid with simulated gravity.
-* **Othello (Reversi):** Played on an 8x8 grid with disc-trapping mechanics .
+## 📂 Project Structure
+- `hub/main.sh`: The entry point for the project (handles login).
+- `hub/game.py`: The main GUI menu to select games.
+- `hub/games/`: Folder containing game logic (Connect4, TicTacToe, Othello).
+- `hub/history.csv`: Stores game results for the leaderboard.
+- `plot.py`: Generates Matplotlib charts for wins and popularity.
 
----
-
-## Prerequisites
-To run this project, you need a Linux/Unix environment (like Ubuntu via WSL) and Python 3 installed. 
-
-Install the required Python libraries:
-```bash
-pip install pygame-ce numpy matplotlib
-```
-
-## 3-Week Project Plan
-
-* **Week 0:** Plan the logic and distribute work for proper execution.
-  
-* **Week 1:** Build Bash authentication (`main.sh`), Python game engine base class (`game.py`), and NumPy-driven Tic-Tac-Toe.
-
-* **Week 2:** Implement Connect Four, build the Bash leaderboard (`leaderboard.sh`), and integrate Matplotlib charts.
-
-* **Week 3:** Finalize Othello logic, add inline comments, write the LaTeX report, and create the Makefile.
+## 🚀 How to Run
+1. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+2. **Run**:
+   ```bash
+   bash hub/main.sh
