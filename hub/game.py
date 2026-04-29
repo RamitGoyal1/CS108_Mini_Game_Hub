@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt 
 import sys, os, csv, subprocess
 from datetime import datetime
+import plot
 
 # Initialize Pygame 
 pygame.init()

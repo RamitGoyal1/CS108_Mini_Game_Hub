@@ -93,6 +93,16 @@ class TicTacToe(BoardGame): # children class
         time.sleep(0.5)
         os.system('bash hub/leaderboard.sh TicTacToe') # call the leaderboard script 
 
+        # we need to tell python to look one folder up for plot.py
+        import sys
+        sys.path.append("..") # this says "look in the parent folder too"
+        
+        try:
+            import plot
+            plot.show_stats()
+        except:
+            print("could not find or run plot.py")
+            
         return winner_name
 
     # win condition

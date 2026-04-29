@@ -85,9 +85,18 @@ class Connect4(BoardGame): #children class
         #udpate history.csv file 
         with open('history.csv', 'a') as f:
             f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
+        # run the bash script first
         time.sleep(3)
         os.system('bash hub/leaderboard.sh ConnectFour') #call the leaderboard script 
-
+        # we need to tell python to look one folder up for plot.py
+        import sys
+        sys.path.append("..") # this says "look in the parent folder too"
+        
+        try:
+            import plot
+            plot.show_stats()
+        except:
+            print("could not find or run plot.py")
         return winner_name
 
     def check_win(self, display):
