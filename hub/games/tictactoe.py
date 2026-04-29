@@ -7,7 +7,6 @@ from pygame.locals import *
 import os
 from design_attributes import *
 
-#individual design attributes
 fill_colour=Blue
 rect=Green*0.5
 rect_outline= Yellow
@@ -22,8 +21,7 @@ cell_size=gamesize//10
 radius = cell_size//2-5
 topleft=(windowsize[0]/4.5,windowsize[1]-25-gamesize) 
 boardsize=(gamesize,gamesize)
-
-#find row and col for mouse click
+#get row an dcell
 def get_row_col(mousepos):
     x=mousepos[0]
     y=mousepos[1]
@@ -32,7 +30,7 @@ def get_row_col(mousepos):
     if col < 0 or col >= 10 or row < 0 or row >= 10:
         return None, None
     return int(row), int(col)
-#find center of cell
+#position of center of cell
 def centerpos(row, col): 
     x=topleft[0]+col*cell_size+cell_size//2
     y=topleft[1]+row*cell_size+cell_size//2
@@ -53,7 +51,7 @@ class TicTacToe(BoardGame):
         if self.board[row][col] != 0: 
             return 
         self.board[row][col] = self.turn 
-        self.last_move = (row, col) # Save move coordinates 
+        self.last_move = (row, col) # Save move coordinates
 
     def undo(self):
         if self.last_move:
@@ -62,17 +60,19 @@ class TicTacToe(BoardGame):
             self.switch_turn() # Revert to previous player's turn
             self.last_move = None # Clear last move so it can only be done once
 
+    #action after winning
     def won(self, display, r1, c1, r2, c2): 
-        start_pos = centerpos(r1, c1) #line start
-        end_pos = centerpos(r2, c2) #line end
-        pygame.draw.line(display, White, start_pos, end_pos, 10) #complete line 
+        start_pos = centerpos(r1, c1) 
+        end_pos = centerpos(r2, c2) 
+        pygame.draw.line(display, White, start_pos, end_pos, 10) 
         self.winner = self.turn
         self.running = False
-        super().won(display, r1, c1, r2, c2) #call the common win actions 
-
+        super().won(display, r1, c1, r2, c2)
+    
     def check_win(self, display):
-        #win condition take and operator of coloumns;rows;diagonals;antidiagonals
         b = np.array(self.board) == self.turn  
+
+        # Slicing the 10x10 board to check for 5 in a row
         winmatrix = b[:, 0:6] & b[:, 1:7] & b[:, 2:8] & b[:, 3:9] & b[:, 4:10]
         if winmatrix.any():
             r, c = np.where(winmatrix)
@@ -89,21 +89,28 @@ class TicTacToe(BoardGame):
         if winmatrix.any(): 
             r, c = np.where(winmatrix)
             return self.won(display, r[0]+4, c[0], r[0], c[0]+4)
+        
+        # Draw check
+        if not np.any(self.board == 0):
+            self.running = False
+            return self.draw_game(display)
+        
         self.switch_turn()  
         return None
         
     def gameloop(self):
         display = pygame.display.set_mode(windowsize)
         pygame.display.set_caption("Tic Tac Toe")
-        if(os.path.exists('hub/background.jpg')): #fallback
+        if(os.path.exists('hub/background.jpg')):
+            #bg image with fall back
             bg_img = pygame.image.load('hub/background.jpg')
             bg_img = pygame.transform.scale(bg_img, windowsize)
         else:
             bg_img = None
-        
-        title_font = h1 #from design attributes
-        turn_font = h2
-        button_font = h1
+        #fonts 
+        title_font = pygame.font.SysFont("georgia", 60, bold=True)
+        turn_font = pygame.font.SysFont("georgia", 40, italic=True)
+        button_font = pygame.font.SysFont("arial", 25, bold=True)
 
         while self.running:
             if bg_img:
@@ -127,11 +134,25 @@ class TicTacToe(BoardGame):
 
             pygame.draw.rect(display, rect, (topleft[0], topleft[1], boardsize[0], boardsize[1]))
             
-            for i in range(11):#draw grid lines
+            # draw grid
+            for i in range(11):
                 pygame.draw.line(display, lines, (topleft[0], topleft[1] + i * cell_size), (topleft[0] + boardsize[0], topleft[1] + i * cell_size), 2)
                 pygame.draw.line(display, lines, (topleft[0] + i * cell_size, topleft[1]), (topleft[0] + i * cell_size, topleft[1] + boardsize[1]), 2)
             
-            for r in range(10): #draw X and O
+            # Hovering Logic (Inspired by Connect4)
+            m_pos = pygame.mouse.get_pos()
+            hr, hc = get_row_col(m_pos)
+            if hr is not None and hc is not None and self.board[hr][hc] == 0:
+                h_center = centerpos(hr, hc)
+                h_offset = cell_size // 4
+                if self.turn == 1:
+                    pygame.draw.line(display, Red * 0.6, (h_center[0] - h_offset, h_center[1] - h_offset), (h_center[0] + h_offset, h_center[1] + h_offset), 3)
+                    pygame.draw.line(display, Red * 0.6, (h_center[0] - h_offset, h_center[1] + h_offset), (h_center[0] + h_offset, h_center[1] - h_offset), 3)
+                else:
+                    pygame.draw.circle(display, Blue * 0.6, h_center, h_offset, 3)
+                    
+            # Draw Xs and Os
+            for r in range(10):
                 for c in range(10):
                     if self.board[r][c] == 1:
                         center = centerpos(r, c)
@@ -151,10 +172,11 @@ class TicTacToe(BoardGame):
                     
                     # Check if Undo was clicked first
                     if self.undo_rect.collidepoint(mousepos):
-                        self.undo() #call undo 
+                        self.undo()
                     else:
-                        clicked_row, clicked_col = get_row_col(mousepos) 
+                        clicked_row, clicked_col = get_row_col(mousepos)
                         if clicked_row is not None and clicked_col is not None:
-                            self.move(clicked_row, clicked_col, display) #call move with clicked cell
-                            self.check_win(display) #check if that move won
+                            self.move(clicked_row, clicked_col, display)
+                            self.check_win(display)
+            
             pygame.display.update()
