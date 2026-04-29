@@ -1,0 +1,478 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{parskip}
+
+% basic code colours
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codegray}{rgb}{0.4,0.4,0.4}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\bfseries,
+    numberstyle=\tiny\color{codegray},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    numbers=left,
+    numbersep=5pt,
+    frame=single,
+    showstringspaces=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+% -----------------------------------------------
+\begin{document}
+
+% Title page
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Huge\bfseries Mini Game Hub \par}
+    \vspace{0.5cm}
+    {\large SSL Project Report --- 2026 \par}
+    \vspace{2cm}
+    {\large\bfseries Submitted by \par}
+    \vspace{0.5cm}
+    {\large Pranav Raj \quad (25B1023) \par}
+    \vspace{0.3cm}
+    {\large Ramit Goyal \quad\enspace (25B1049) \par}
+    \vspace{2.5cm}
+    \par
+    \vspace{0.4cm}
+    \vfill
+    {\large April 2026 \par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+
+\section{External Libraries and Purpose}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Library} & \textbf{Language} & \textbf{Purpose} \\
+\midrule
+\texttt{pygame}         & Python & Game window, drawing, input events \\
+\texttt{numpy}          & Python & Board arrays and win detection \\
+\texttt{matplotlib}     & Python & Pie and bar charts from match history \\
+\texttt{csv}            & Python & Reading and writing \texttt{history.csv} \\
+\texttt{os}             & Python & Checking if files exist, calling shell scripts \\
+\texttt{sys}            & Python & Reading command-line arguments, clean exit \\
+\texttt{time}           & Python & Pause after a game ends \\
+\texttt{datetime}       & Python & Stamping today's date on history rows \\
+\texttt{grep / cut / sort / uniq / bc} & Bash & Parsing the CSV for leaderboard stats \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Pygame}
+Pygame handles everything visual: opening the window, drawing rectangles and circles,
+rendering text, and reading mouse clicks. All three games and the main menu use it.
+The display is set to $1200 \times 600$ pixels throughout the project.
+
+\subsection{NumPy}
+Each game board is stored as a 2D NumPy array of integers (0 = empty, 1 = Player 1,
+2 = Player 2). The main reason for using NumPy is win detection: instead of looping
+through the board cell by cell, we can apply Boolean masks across slices of the array
+in one line.
+
+\subsection{Matplotlib}
+\texttt{plot.py} opens \texttt{history.csv}, counts how often each game appears and how
+many wins each player has, and then draws two charts side by side: a pie chart for game
+popularity and a bar chart for the top five players. The figure is shown on screen and
+also saved as \texttt{plotfig.png}.
+
+\subsection{csv, os, sys, time, datetime}
+These are all standard Python library modules. \texttt{csv} is used in \texttt{plot.py}
+to read the history file row by row. \texttt{os} is used to check whether background
+images and scripts exist before trying to load them. \texttt{sys.argv} is how the main
+menu receives the two player names from the Bash launcher. \texttt{time.sleep} adds a
+short pause so the winner message stays visible before moving on. \texttt{datetime.date.today()}
+stamps the current date on every history row.
+
+\subsection{Bash Utilities}
+The leaderboard script uses standard tools --- \texttt{grep}, \texttt{cut},
+\texttt{sort}, \texttt{uniq}, and \texttt{bc} --- to pull win and loss counts out of the
+CSV and compute ratios. No extra packages are needed for this.
+
+\newpage
+\section{ Features Implemented}
+
+\subsection{Game Menu (\texttt{game.py})}
+The main menu is a Pygame window that shows three game options (Tic-Tac-Toe, Connect
+Four, Othello) plus an Exit button. Each option is drawn as a rounded rectangle. Clicking
+one launches the matching game class. After a game finishes the menu also has a post-game
+screen with buttons for Leaderboard, Statistics, and Main Menu.
+
+\subsection{Three Games Available to Play}
+\begin{enumerate}
+    \item \textbf{Tic-Tac-Toe} --- $10 \times 10$ board; five in a row wins. Player 1 is
+          drawn as a red X, Player 2 as a blue circle.
+    \item \textbf{Connect Four} --- $7 \times 7$ board; tokens fall to the lowest empty
+          row in the chosen column; four in a row in any direction wins.
+    \item \textbf{Othello (Reversi)} --- $8 \times 8$ board; standard disc-flipping rules;
+          valid moves are highlighted on the board; whoever has more discs when neither
+          player can move wins.
+\end{enumerate}
+
+\subsection{Base Class (\texttt{BoardGame} in \texttt{game.py})}
+All three games inherit from a shared \texttt{BoardGame} class. This stores the player
+names, the NumPy board, whose turn it is, the game name, and the winner. It also handles
+writing to the history file and showing the win message, so none of that code has to be
+repeated in each game.
+
+\subsection{Undo Button}
+Every game has an Undo button in the bottom-left corner. Each game keeps track of the
+last move made (row, column, and for Othello the list of flipped discs). Clicking Undo
+reverses that one move and gives the turn back to the previous player. It can only be
+used once per turn --- once you undo, the stored last move is cleared.
+
+\subsection{Hover Preview}
+Connect Four and Othello show a faint preview of where the current player's piece would
+land before they click. In Connect Four a translucent circle appears at the top of the
+hovered column. In Othello small dots mark all cells where a valid move can be made.
+
+\subsection{Game  Record Keeping}
+When a game ends, \texttt{BoardGame.won()} appends a row to \texttt{hub/history.csv}
+containing: winner name, loser name, game name, and today's date. Everything else ---
+the leaderboard and the charts --- is calculated from this file.
+
+\subsection{Post-Game Menu}
+After every game a screen appears showing the winner and three buttons. Leaderboard opens
+a game-selection screen and then a sort-selection screen before calling
+\texttt{leaderboard.sh} through \texttt{os.system}. Statistics calls \texttt{plot.py}
+the same way. Main Menu goes back to the game selection screen.
+
+\subsection{Leaderboard (\texttt{leaderboard.sh})}
+The script takes a game name and a column number as arguments. It collects every player
+who appears in that game's rows, counts wins (column 1 matches) and losses (column 2
+matches) using \texttt{grep -c}, and computes the ratio with \texttt{bc}. Results are
+written to a temporary file and sorted by the chosen column before being printed.
+Players with zero losses show \texttt{n/a} for the ratio.
+
+\subsection{Statistics (\texttt{plot.py})}
+Two Matplotlib charts are generated from \texttt{history.csv}. A pie chart shows the
+share of matches played per game. A bar chart shows the top five players by total win
+count. Draws are excluded from the win count. The figure is displayed and saved to
+\texttt{plotfig.png}.
+
+\subsection{Design Attributes (\texttt{design\_attributes.py})}
+Colours are defined as NumPy arrays (e.g.\ \texttt{Yellow = np.array([255,255,0])}) and
+shared across files via import. Four font sizes (\texttt{h1}--\texttt{h4}) using
+Trebuchet MS are initialised here once and imported wherever they are needed.
+
+\newpage
+\section{The Code Logic}
+
+\subsection{Base Class (\texttt{BoardGame})}
+
+The base class in \texttt{game.py} stores everything that every game needs and defines
+the two methods that every game calls:
+
+\begin{lstlisting}[language=Python, caption={BoardGame base class}]
+class BoardGame:
+    def __init__(self, p1, p2, rows, cols, name):
+        self.p1 = p1
+        self.p2 = p2
+        self.turn = 1               # 1 = Player 1's turn
+        self.board = np.zeros((rows, cols), dtype=int)
+        self.game_name = name
+        self.winner = None
+
+    def switch_turn(self):
+        self.turn = 3 - self.turn   # toggles between 1 and 2
+
+    def won(self, display, *args):
+        winner_name = self.p1 if self.turn == 1 else self.p2
+        loser_name  = self.p2 if self.turn == 1 else self.p1
+        # write result to history file
+        with open('hub/history.csv', 'a') as f:
+            f.write(f"{winner_name},{loser_name},"
+                    f"{self.game_name},{datetime.date.today()}\n")
+        time.sleep(0.5)
+        gameendmenu(display, winner_name)
+\end{lstlisting}
+
+\texttt{switch\_turn} uses the fact that $3 - 1 = 2$ and $3 - 2 = 1$ to flip between
+players without an if-statement. The \texttt{won} method is called by every subclass
+after detecting a win; it writes the result and hands off to the post-game menu.
+
+\subsection{Tic-Tac-Toe (\texttt{tictactoe.py})}
+
+The board is a $10 \times 10$ NumPy array. To check for five in a row we build a Boolean
+array showing which cells belong to the current player, then AND together five shifted
+slices:
+
+\begin{lstlisting}[language=Python, caption={Horizontal five-in-a-row check}]
+b = np.array(self.board) == self.turn
+winmatrix = b[:, 0:6] & b[:, 1:7] & b[:, 2:8] & b[:, 3:9] & b[:, 4:10]
+if winmatrix.any():
+    r, c = np.where(winmatrix)
+    return self.won(display, r[0], c[0], r[0], c[0]+4)
+\end{lstlisting}
+
+If any cell in \texttt{winmatrix} is True then the five cells starting at that position
+are all the current player's, so they have won. The same pattern is repeated for vertical
+and both diagonal directions. The Undo feature stores the row and column of the last
+placed piece and sets that cell back to 0 if the button is pressed.
+
+\subsection{Connect Four (\texttt{connect4.py})}
+
+Gravity is handled by scanning a column from the bottom row upward until an empty cell
+is found:
+
+\begin{lstlisting}[language=Python, caption={Finding the lowest empty row}]
+def firstempty(self, colno):
+    col = self.board[:, colno]
+    if np.where(col == 0)[0].size == 0:
+        return None          # column is full
+    return np.where(col == 0)[0][-1]  # last (lowest) empty index
+\end{lstlisting}
+
+Win detection is the same sliding Boolean window as Tic-Tac-Toe, but looking for windows
+of length 4. The hover preview draws a translucent circle at \texttt{firstempty} for the
+column the mouse is currently over. Undo stores the row and column of the last drop and
+zeros that cell out.
+
+\subsection{Othello (\texttt{othello.py})}
+
+The board starts with two discs of each colour in the centre. The key method is
+\texttt{get\_flips(row, col, player)}, which figures out whether a click is a valid move
+and, if so, which opponent discs would be flipped:
+
+\begin{lstlisting}[language=Python, caption={Finding flippable discs}]
+def get_flips(self, row, col, player):
+    if self.board[row][col] != 0:
+        return []
+    flips = []
+    opponent = 3 - player
+    directions = [(0,1),(1,0),(0,-1),(-1,0),(1,1),(-1,-1),(1,-1),(-1,1)]
+    for dr, dc in directions:
+        r, c = row + dr, col + dc
+        path = []
+        while 0 <= r < 8 and 0 <= c < 8 and self.board[r][c] == opponent:
+            path.append((r, c))
+            r += dr
+            c += dc
+        if path and 0 <= r < 8 and 0 <= c < 8 and self.board[r][c] == player:
+            flips.extend(path)
+    return flips
+\end{lstlisting}
+
+For each of the eight directions it walks along collecting opponent cells. If the walk
+ends on the current player's own disc (not empty and not out of bounds), all those
+opponent cells are valid flips. If the walk ends anywhere else, those cells are discarded.
+A move is only allowed if \texttt{get\_flips} returns a non-empty list.
+
+\texttt{has\_valid\_move(player)} loops over the whole board calling \texttt{get\_flips}
+and returns True as soon as it finds one valid cell. This is used to decide whether to
+skip a player's turn or end the game. After each move, \texttt{check\_win} switches turns
+and tests if the new current player has any moves. If not, it switches back and tests
+again. If neither player can move, discs are counted and the winner is set.
+
+The Undo feature in Othello also reverses all the flipped discs, not just the placed one,
+because the saved \texttt{last\_move} stores the list of flipped positions.
+
+\subsection{Leaderboard (\texttt{leaderboard.sh})}
+
+The script takes two arguments: the game name and a column number for sorting.
+
+\begin{lstlisting}[language=bash, caption={Counting wins and losses per player}]
+grep "$game" hub/history.csv | cut -d ',' -f 1 | sort | uniq > players.txt
+grep "$game" hub/history.csv | cut -d ',' -f 2 | sort | uniq >> players.txt
+sort players.txt | uniq > temp_players.txt && mv temp_players.txt players.txt
+
+while read -r player; do
+    wins=$(grep "$game" hub/history.csv | cut -d ',' -f 1 | grep -c "^$player$")
+    loss=$(grep "$game" hub/history.csv | cut -d ',' -f 2 | grep -c "^$player$")
+    if [[ $loss -eq 0 ]]; then
+        ratio="n/a"
+    else
+        ratio=$(echo "scale=2; $wins / $loss" | bc)
+    fi
+    printf "|%-13s |%-6s |%-7s |%-11s |\n" \
+           "$player" "$wins" "$loss" "$ratio" >> tempfile.txt
+done < players.txt
+sort -t '|' -k $2 tempfile.txt
+\end{lstlisting}
+
+First it collects every player name that appears in either the winner or loser column for
+the chosen game, deduplicates them, and writes the list to \texttt{players.txt}. Then
+for each player it counts column-1 matches (wins) and column-2 matches (losses) using
+\texttt{grep -c}. The formatted rows go into a temp file which is sorted by the requested
+column before printing.
+
+\subsection{Statistics (\texttt{plot.py})}
+
+\texttt{plot.py} reads \texttt{history.csv} using Python's built-in \texttt{csv} module,
+builds two plain dictionaries to count game occurrences and player wins, and plots them
+side by side using Matplotlib's \texttt{subplot} layout. Draws (where the winner field
+is ``Draw'') are filtered out of the bar chart.
+
+\newpage
+\section{Setting up and Running the Project}
+
+All Python packages can be installed at once using the provided \texttt{requirements.txt}
+in the project root:
+
+\begin{lstlisting}[language=bash, caption={Installing dependencies}]
+pip install -r requirements.txt
+\end{lstlisting}
+
+The contents of \texttt{requirements.txt} are:
+
+\begin{lstlisting}[caption={requirements.txt}]
+pygame
+numpy
+matplotlib
+\end{lstlisting}
+
+The standard library modules (\texttt{csv}, \texttt{os}, \texttt{sys}, \texttt{time},
+\texttt{datetime}) come with Python and do not need to be installed. The Bash utilities
+(\texttt{grep}, \texttt{cut}, \texttt{sort}, \texttt{uniq}, \texttt{bc}) are available
+by default on macOS and Linux. On Windows, Git Bash or WSL is recommended.
+
+\subsection{Running the Program}
+
+Start everything from the project root with:
+
+\begin{lstlisting}[language=bash, caption={Launching Mini Game Hub}]
+bash main.sh
+\end{lstlisting}
+
+This runs the login flow and then launches \texttt{game.py} with the two player names
+as command-line arguments. The Pygame menu opens automatically. The leaderboard can also
+be run directly from the terminal:
+
+\begin{lstlisting}[language=bash, caption={Leaderboard example (ConnectFour, sort by wins)}]
+bash hub/leaderboard.sh ConnectFour 2
+\end{lstlisting}
+
+% -----------------------------------------------
+\newpage
+\section{Issues and Resolving Them}
+
+\subsection{File Paths When Calling Games from the Menu}
+The menu in \texttt{game.py} launches each game using a relative path like
+\texttt{hub/background.jpg}. When the games were moved into a \texttt{games/}
+subdirectory the paths broke because the working directory was now different. We fixed
+this by wrapping every file open with \texttt{os.path.exists()} before loading, so the
+game falls back to a solid colour if the image is not found rather than crashing. We also
+made sure to run everything from the project root so paths stay consistent.
+
+\subsection{Othello Edge Cases}
+The flip logic was the hardest part to get right. Early versions would either flip too
+many discs or crash when a walk reached the board boundary. The problem was that we were
+not stopping the walk correctly when hitting an empty cell versus hitting a boundary.
+Rewriting the loop to check both conditions explicitly (\texttt{0 <= r < 8 and 0 <= c < 8
+and self.board[r][c] == opponent}) fixed it.
+
+\subsection{Undo in Othello vs the Other Games}
+For Tic-Tac-Toe and Connect Four, undo only needs to clear one cell. Othello also has to
+reverse all the flipped discs, which is a longer list. We solved this by saving the full
+flip list inside \texttt{last\_move} as a tuple \texttt{(row, col, flips, previous\_turn)}
+so the undo method has everything it needs to restore the previous state.
+
+\subsection{Turn Numbering}
+We originally used \texttt{0} and \texttt{1} for the two players. This meant turn
+switching needed an if-statement and checking ``which player'' required comparing to 0
+or 1 inconsistently. Switching to \texttt{1} and \texttt{2} let us use the much cleaner
+\texttt{self.turn = 3 - self.turn} trick and made the board values match the player
+numbers directly.
+
+\subsection{os.system Blocking the Pygame Window}
+When the Leaderboard button calls \texttt{os.system("bash hub/leaderboard.sh ...")} the
+call is blocking, meaning the Pygame window freezes until the terminal window closes.
+This is a bit awkward but workable for a terminal-based leaderboard. We left it as is
+for now since fixing it would require threading or subprocess with a separate display.
+
+\subsection{Post-Game Screen Navigation}
+After the post-game screen, clicking Main Menu calls \texttt{main()} recursively, which
+worked but kept stacking function calls. We noticed this during testing when clicking
+Main Menu many times eventually caused sluggishness. For a proper fix we would need a
+proper game-state loop instead of recursive calls, but we ran out of time to refactor it.
+
+
+\newpage
+\section{What We Would Do Differently With 10 More Hours}
+
+\subsection{Proper Game Loop Instead of Recursive Menu Calls}
+As mentioned above, the menu calls itself recursively after returning from a game. With
+more time we would replace this with a single outer loop and a state variable (e.g.\
+\texttt{"menu"}, \texttt{"tictactoe"}, \texttt{"postgame"}) to decide what to draw each
+frame.
+
+\subsection{Coding an Opponent with optimal play}
+All three games are currently two-player only. Adding a simple computer opponent would
+make the hub a lot more useful. For Tic-Tac-Toe and Othello a minimax algorithm would
+work well enough. Connect Four is harder but a basic ``pick the column that blocks the
+opponent'' method would already be more fun to play against than nothing.
+
+\subsection{Sound Effects}
+A click sound on piece placement and a win jingle would make the games feel more
+polished. Pygame has a built-in \texttt{mixer} module for this, so it would not need any
+extra libraries.
+
+\subsection{Responsive Layout}
+All coordinates are hard-coded for a $1200 \times 600$ window. Scaling them to
+proportional values would let the games work on any screen size without manual
+recalculation.
+
+% -----------------------------------------------
+\newpage
+\section{Bibliography}
+
+\begin{enumerate}
+
+    \item Pygame Community. \textit{Pygame Documentation}.
+          \url{https://www.pygame.org/docs/}
+
+    \item Harris, C.R.\ et al.\ (2020). Array programming with NumPy.
+          \textit{Nature}, 585, 357--362.
+          \url{https://doi.org/10.1038/s41586-020-2649-2}
+
+    \item Hunter, J.D.\ (2007). Matplotlib: A 2D graphics environment.
+          \textit{Computing in Science \& Engineering}, 9(3), 90--95.
+          \url{https://doi.org/10.1109/MCSE.2007.55}
+
+    \item Python Software Foundation. \textit{csv --- CSV File Reading and Writing}.
+          \url{https://docs.python.org/3/library/csv.html}
+
+    \item Python Software Foundation. \textit{os --- Miscellaneous operating system interfaces}.
+          \url{https://docs.python.org/3/library/os.html}
+
+    \item GNU Project. \textit{Bash Reference Manual}.
+          \url{https://www.gnu.org/software/bash/manual/bash.html}
+
+    \item The Open Group. \textit{grep --- pattern matching utility (POSIX)}.
+          \url{https://pubs.opengroup.org/onlinepubs/9699919799/utilities/grep.html}
+
+    \item World Othello Federation. \textit{Official Othello Rules}.
+          \url{https://www.worldothello.org/about/about-othello/othello-rules/official-rules/english}
+
+    \item NumPy Developers. \textit{numpy.where reference}.
+          \url{https://numpy.org/doc/stable/reference/generated/numpy.where.html}
+
+    \item Stack Overflow. \textit{Toggle between two values using arithmetic}.
+          \url{https://stackoverflow.com/questions/3896228}
+
+\end{enumerate}
+
+\end{document}
