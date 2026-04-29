@@ -1,3 +1,4 @@
+# import required modules
 import datetime
 from game import BoardGame
 import numpy as np
@@ -22,6 +23,7 @@ radius = cell_size//2-5
 topleft=(windowsize[0]/4.5,windowsize[1]-25-gamesize) 
 boardsize=(gamesize,gamesize)
 
+# get indices from click position
 def get_row_col(mousepos):
     x=mousepos[0]
     y=mousepos[1]
@@ -30,7 +32,7 @@ def get_row_col(mousepos):
     if col < 0 or col >= 8 or row < 0 or row >= 8: 
         return None, None
     return int(row), int(col)
-
+# findpos of center
 def centerpos(row,col): 
     x=topleft[0]+col*cell_size+cell_size//2 
     y=topleft[1]+row*cell_size+cell_size//2
@@ -38,10 +40,11 @@ def centerpos(row,col):
 
 class Othello(BoardGame): 
     def __init__(self,p1,p2): 
+        # initialise req variables
         super().__init__(p1,p2,8,8,"Othello")
         self.cell_size=cell_size
         self.running=True
-        # standard initial setup
+        # standard initial setup of 4 circles in center
         self.board[3][3]=2
         self.board[3][4]=1
         self.board[4][3]=1
@@ -49,7 +52,7 @@ class Othello(BoardGame):
         self.last_move = None 
         self.undo_rect = pygame.Rect( 80, windowsize[1] - 80, 140, 50)
 
-    
+    # flip the pieces which change colour on some turn
     def get_flips(self, row, col, player):
         if self.board[row][col] != 0:
             return []
@@ -74,7 +77,7 @@ class Othello(BoardGame):
                 if self.get_flips(r, c, player):
                     return True 
         return False 
-
+    
     def draw_board(self, display):
         # draw board background
         pygame.draw.rect(display, rect, (topleft[0], topleft[1], boardsize[0], boardsize[1]))
@@ -82,13 +85,13 @@ class Othello(BoardGame):
         for i in range(9):
             pygame.draw.line(display, lines, (topleft[0], topleft[1] + i * cell_size), (topleft[0] + boardsize[0], topleft[1] + i * cell_size), 2)
             pygame.draw.line(display, lines, (topleft[0] + i * cell_size, topleft[1]), (topleft[0] + i * cell_size, topleft[1] + boardsize[1]), 2)
-            
+        # getting all the possible valid moves    
         valid_moves = []
         for r in range(8):
             for c in range(8):
                 if self.get_flips(r, c, self.turn):
                     valid_moves.append((r, c))
-
+        # printing marked hint circles
         for r in range(8):
             for c in range(8):
                 center = centerpos(r, c)
@@ -96,9 +99,10 @@ class Othello(BoardGame):
                     pygame.draw.circle(display, p1_colour, center, radius)
                 elif self.board[r][c] == 2:
                     pygame.draw.circle(display, p2_colour, center, radius)
-                elif (r, c) in valid_moves:
+                elif (r, c) in valid_moves: # drawing that circle, modifying color brightness by multiplying rgb value
                     pygame.draw.circle(display, list(p1_colour*0.8) if self.turn==1 else list(p2_colour*0.8), center, radius // 4)
 
+    # undo a move
     def undo(self):
         if self.last_move:
             row, col, flips, previous_turn = self.last_move
@@ -112,12 +116,13 @@ class Othello(BoardGame):
         flips = self.get_flips(row, col, self.turn)
         if not flips:
             return False 
-        self.last_move = (row, col, flips, self.turn)
+        self.last_move = (row, col, flips, self.turn) # store the move for undo function
         self.board[row][col] = self.turn
         for r, c in flips:
             self.board[r][c] = self.turn
         return True
 
+    # check win condition
     def check_win(self, display):
         self.switch_turn() 
         if not self.has_valid_move(self.turn):
@@ -141,7 +146,7 @@ class Othello(BoardGame):
             bg_img = pygame.transform.scale(bg_img, windowsize)
         else:
             bg_img = None
-        
+        # fonts of diff elements
         title_font = pygame.font.SysFont("georgia", 60, bold=True)
         turn_font = pygame.font.SysFont("georgia", 40, italic=True)
         name_font = pygame.font.SysFont("georgia", 45, bold=True)
@@ -150,6 +155,7 @@ class Othello(BoardGame):
                 
         while(self.running):
             if bg_img:
+                #background
                 display.blit(bg_img, (0,0))
             else:
                 display.fill(fill_colour)
@@ -166,6 +172,7 @@ class Othello(BoardGame):
             
             p1_box = pygame.Rect(40, 210, 220, 150)
             p2_box = pygame.Rect(windowsize[0] * 0.7 - 165, 210, 230, 150)
+            #score boxes
 
             pygame.draw.rect(display, DarkGray, p1_box)
             pygame.draw.rect(display, DarkGray, p2_box)
@@ -193,7 +200,7 @@ class Othello(BoardGame):
             display.blit(p2_score_text, p2_score_rect)
 
             pygame.draw.rect(display, DarkGray, self.undo_rect)
-            undo_text = button_font.render("UNDO", True, White)
+            undo_text = button_font.render("UNDO", True, White) # undo button
             text_rect = undo_text.get_rect(center=self.undo_rect.center)
             display.blit(undo_text, text_rect)
 
