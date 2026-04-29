@@ -1,6 +1,4 @@
 import datetime
-from termios import CQUIT
-
 from game import BoardGame
 import numpy as np
 import pygame
@@ -9,13 +7,16 @@ from pygame.locals import *
 import os
 
 #define design attributes
+Neon=np.array([57,255,20])
 Blue=np.array([0,0,255])
 Black=np.array([0,0,0])
 White=np.array([255,255,255])
 Red=np.array([255,0,0])
 Yellow=np.array([255,255,0])
 Green=np.array([0,255,0])
-
+DarkRed=np.array([139,0,0])
+DarkBlue=np.array([0,0,139])
+DarkGray=np.array([50,50,50])
 
 #assign design attributes
 fill_colour=Blue
@@ -26,18 +27,21 @@ circle_outline= Yellow
 p1_colour=Red
 p2_colour=Blue
 p0_colour=Black
-cell_size=100
-radius=40
-windowsize=(700,700)
-gamesize=700
-topleft=(0,0)
+windowsize=(1200,600) 
+gamesize=windowsize[0]/3
+cell_size=gamesize//7
+radius = cell_size//2-5
+# Window made bigger (1000,700) for background image
+# Centering the board in the larger window
+# (1000-700)//2 = 150 offset from left; 150 offset from top
+topleft=(windowsize[0]/4.5,windowsize[1]-25-gamesize) 
 boardsize=(gamesize,gamesize)
 
 #finding the colno for a mouse click
 def colno(mousepos):
     x=mousepos[0]
     col=(x-topleft[0])//cell_size #find the column number that is clicked on
-    if col < 0 or col >= 7: #if clicked outisde board (cannot happen right now but might if i try to make the game full screen)
+    if col < 0 or col >= 7: #if clicked outisde board
         return None
     return int(col)
 
@@ -58,6 +62,7 @@ class Connect4(BoardGame): #children class
             return 
         index=np.where(col==0)[0][-1] #find first empty cell from the bottom
         return index
+        
     def move(self,colno,display): #gets triggered if player clicks on the board
         if colno is None: #illegal click
             pass
@@ -72,24 +77,11 @@ class Connect4(BoardGame): #children class
         end_pos = centerpos(r2, c2) #end of winning line
         pygame.draw.line(display, White, start_pos, end_pos, 10) 
         
-        winner_name = self.p1 if self.turn == 1 else self.p2 
-        loser_name = self.p2 if self.turn == 1 else self.p1
+       
         self.winner = self.turn
         self.running = False
-        
-        font = pygame.font.SysFont(None, 70)
-        text = font.render(f"{winner_name} wins!", True, White, Black)
-        text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
-        display.blit(text, text_rect)
-        pygame.display.update()
-        #udpate history.csv file 
-        with open('history.csv', 'a') as f:
-            f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
-        time.sleep(3)
-        os.system('bash hub/leaderboard.sh ConnectFour') #call the leaderboard script 
 
-        return winner_name
-
+        super().won(display, r1, c1, r2, c2) #common win actions like updating leaderboard and showing win message
     def check_win(self, display):
         b=np.array(self.board)==self.turn  
         
@@ -115,19 +107,38 @@ class Connect4(BoardGame): #children class
             
         self.switch_turn()  
         return None 
-    def gameloop(self):
-        display = pygame.display.set_mode(windowsize)
         
+    def gameloop(self):
+        display = pygame.display.set_mode(windowsize) #set display 
+        pygame.display.set_caption("Connect Four")
+        if(os.path.exists('hub/background.jpg')): #background image if exists
+            bg_img = pygame.image.load('hub/background.jpg')
+            bg_img = pygame.transform.scale(bg_img, windowsize)
+        
+        title_font = pygame.font.SysFont("georgia", 60, bold=True)
+        turn_font = pygame.font.SysFont("georgia", 40, italic=True)
                 
         while(self.running):
-            # 1. Clear the screen and redraw the background/board every frame (so that we can redraw the hovering circle and winning line without leaving trails)
-            display.fill(Black)
+            # 1. Clear screen with background image or solid color
+            if bg_img:
+                display.blit(bg_img, (0,0))
+            else:
+                display.fill(Black)
+            
+            #game title 
+            game_title = title_font.render("CONNECT FOUR", True, DarkBlue)
+            display.blit(game_title, (windowsize[0]//2 - game_title.get_width()//2, 30))
+            
+            current_player = self.p1 if self.turn == 1 else self.p2
+            turn_text = turn_font.render(f"Current Turn: {current_player}", True, DarkGray)
+            display.blit(turn_text, (windowsize[0]//2 - turn_text.get_width()//2, 100))
+
+            # Draw the game board rectangle
             pygame.draw.rect(display,rect,(topleft[0],topleft[1],boardsize[0],boardsize[1]))
             
             # Redraw the circles based on the current board state
             for r in range(7):
                 for c in range(7):
-                    # Check board state to decide color
                     if self.board[r][c] == 1:
                         color = p1_colour
                     elif self.board[r][c] == 2:
@@ -136,19 +147,18 @@ class Connect4(BoardGame): #children class
                         color = p0_colour
                     pygame.draw.circle(display, color, centerpos(r, c), radius)
 
-            # 2. Handle the hovering logic
+            # Handle the hovering logic
             mouse_pos = pygame.mouse.get_pos()
             c = colno(mouse_pos)
             
-            # Check if mouse is within board bounds
             if c is not None and 0 <= c < 7:
-                r = self.firstempty(c) # Passed 'c' instead of 'mouse_pos'
-                if r is not None: # Only draw if the column isn't full
+                r = self.firstempty(c) 
+                if r is not None: 
                     pygame.draw.circle(display, (list(p1_colour*0.8) if self.turn==1 else list(p2_colour*0.8)), centerpos(r, c), radius // 2)
 
-            # 3. Event handling
+            # Event handling
             for event in pygame.event.get():
-                if event.type== CQUIT:
+                if event.type == QUIT: 
                     self.running = False
                     pygame.quit()
                     return
@@ -156,9 +166,9 @@ class Connect4(BoardGame): #children class
                     mousepos=event.pos
                     clicked_col = colno(mousepos)
                     if clicked_col is not None:
-                        # Only move if the column isn't full
                         if self.firstempty(clicked_col) is not None:
                             self.move(clicked_col,display)
                             self.check_win(display)
             
             pygame.display.update()
+        
