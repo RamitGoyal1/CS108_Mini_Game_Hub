@@ -90,8 +90,7 @@ class Connect4(BoardGame): #children class
        
         self.winner = self.turn
         self.running = False
-<<<<<<< HEAD
-=======
+
         
         font = pygame.font.SysFont(None, 70)
         text = font.render(f"{winner_name} wins!", True, White, Black)
@@ -114,7 +113,6 @@ class Connect4(BoardGame): #children class
         except:
             print("could not find or run plot.py")
         return winner_name
->>>>>>> 7261e3c7aea9d040d8dc3acb8391863af01f88cc
 
         super().won(display, r1, c1, r2, c2) #common win actions like updating leaderboard and showing win message
     def check_win(self, display):
