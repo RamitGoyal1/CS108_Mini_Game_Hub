@@ -1,4 +1,6 @@
 import numpy as np
+
+# Basic color definitions for the UI
 Neonblue = (57,255,20)
 Neon=np.array([57,255,20])
 Blue=np.array([0,0,255])
@@ -13,9 +15,9 @@ DarkGray=np.array([50,50,50])
 
 import pygame
 pygame.init()
-h1 = pygame.font.SysFont('arial', 65, bold=True)
-h2 = pygame.font.SysFont('arial', 45, bold=True)
-h3 = pygame.font.SysFont('arial', 35)
-h4 = pygame.font.SysFont('arial', 20)
 
 
+h1 = pygame.font.SysFont('trebuchet ms', 75, bold=True)
+h2 = pygame.font.SysFont('trebuchet ms', 35, bold=True)
+h3 = pygame.font.SysFont('trebuchet ms', 30)
+h4 = pygame.font.SysFont('trebuchet ms', 25, bold=True)
