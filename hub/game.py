@@ -8,7 +8,7 @@ from design_attributes import *
 pygame.init()
 
 
-#individual design attributes
+# setup
 fill_colour=Blue
 rect=Green*0.5
 rect_outline= Yellow
@@ -21,29 +21,33 @@ windowsize=(1200,600)
 gamesize=windowsize[0]/3
 cell_size=gamesize//7
 radius = cell_size//2-5
+
+# Board positioning
 topleft=(windowsize[0]/4.5,windowsize[1]-25-gamesize) 
 boardsize=(gamesize,gamesize)
 Width, Height = windowsize
 
+try:
+    p1 = sys.argv[1] 
+    p2 = sys.argv[2] 
+except IndexError:
+    p1 = "Player 1"
+    p2 = "Player 2"
 
-
-p1 = sys.argv[1] 
-p2 = sys.argv[2] 
-#display 
 display = pygame.display.set_mode((Width, Height))
 
 pygame.display.set_caption(f"Game Arena: {p1} vs {p2}")
 
-
-if os.path.exists('hub/backgroundgame.jpeg'): #added fallback 
-    bg_image = pygame.image.load('hub/backgroundgame.jpeg')
+# Load background if it's there
+if os.path.exists('hub/backgroundgame.jpg'):
+    bg_image = pygame.image.load('hub/backgroundgame.jpg')
     bg_image = pygame.transform.scale(bg_image, windowsize)
 else:
     bg_image = pygame.Surface((Width, Height))
-    bg_image.fill((20, 20, 40)) #in case of fallback
+    bg_image.fill((20, 20, 40))
 
 class BoardGame:
-
+    # initialisation of BoardGame
     def __init__(self, p1, p2, rows, cols, name):
         self.p1=p1
         self.p2=p2 
@@ -52,10 +56,10 @@ class BoardGame:
         self.game_name = name
         self.winner = None
 
+    # switch 1 and 2, sum is always 3
     def switch_turn(self): 
         self.turn = 3 - self.turn 
     def won(self, display, *args):
-        #winner display
         winner_name = self.p1 if self.turn == 1 else self.p2 
         loser_name = self.p2 if self.turn == 1 else self.p1
         font = pygame.font.SysFont('trebuchet ms', 75, bold=True)
@@ -63,13 +67,28 @@ class BoardGame:
         text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
         display.blit(text, text_rect)
         pygame.display.update()
-        #write to history file
+        
+        # Log match results
         with open('hub/history.csv', 'a') as f:
             f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
         time.sleep(0.5)
-        #call game end menu defined later (not part of this class so it works?)
         gameendmenu(display,winner_name) #open gameend menu
         return winner_name
+    
+    # draw game 
+    def draw_game(self, display):
+        font = pygame.font.SysFont('trebuchet ms', 75, bold=True)
+        text = font.render("It's a Draw!", True, Neonblue)
+        display.blit(text, text.get_rect(center=(windowsize[0]//2, windowsize[1]//2)))
+        pygame.display.update()
+        
+        # Log draw
+        with open('hub/history.csv', 'a') as f:
+            f.write(f"Draw,Draw,{self.game_name},{datetime.date.today()}\n")
+            
+        time.sleep(0.5)
+        gameendmenu(display, "Draw")
+        return "Draw"
     
 
 def main():
@@ -78,28 +97,40 @@ def main():
     title_rect = title.get_rect(center=(Width//2, Height//4)) 
     display.blit(title, title_rect)
     
+    opts = ["Tic Tac Toe", "Connect Four", "Othello", "Exit"] 
+    boxes = []
     spacing = Width // 5
-    center_y = Height // 2
     
-    box1_rect = pygame.Rect(0, 0, 180, 180)
-    box1_rect.center = (spacing * 1, center_y)
-    pygame.draw.rect(display, DarkGray, box1_rect, border_radius=20)
-    pygame.draw.rect(display, Yellow, box1_rect, width=3, border_radius=20)
-    
-    box2_rect = pygame.Rect(0, 0, 180, 180)
-    box2_rect.center = (spacing * 2, center_y)
-    pygame.draw.rect(display, DarkGray, box2_rect, border_radius=20)
-    pygame.draw.rect(display, Yellow, box2_rect, width=3, border_radius=20)
-    
-    box3_rect = pygame.Rect(0, 0, 180, 180)
-    box3_rect.center = (spacing * 3, center_y)
-    pygame.draw.rect(display, DarkGray, box3_rect, border_radius=20)
-    pygame.draw.rect(display, Yellow, box3_rect, width=3, border_radius=20)
-    
-    box4_rect = pygame.Rect(0, 0, 180, 180)
-    box4_rect.center = (spacing * 4, center_y)
-    pygame.draw.rect(display, DarkGray, box4_rect, border_radius=20)
-    pygame.draw.rect(display, Yellow, box4_rect, width=3, border_radius=20)
+    for i, text in enumerate(opts): #print out all the boxes for game options
+        center_x = spacing * (i + 1)
+        center_y = Height // 2
+        box_rect = pygame.Rect(0, 0, 180, 180)
+        box_rect.center = (center_x, center_y)
+        pygame.draw.rect(display, DarkGray, box_rect, border_radius=20)
+        pygame.draw.rect(display, Yellow, box_rect, width=3, border_radius=20)
+        boxes.append(box_rect)
+        
+        # this will split the text into a list of words
+        lines = text.split(' ') 
+        
+        # this will calc total height of all words combined
+        total_height = len(lines) * h2.get_height()
+        
+        # Start drawing from a calculated top position so the block stays centered
+        start_y = center_y - (total_height // 2)
+        
+        for i in range(len(lines)):
+            # each word individually
+            word_surf = h2.render(lines[i], True, White)
+            
+            # Position each word below the previous one
+            word_y = start_y + (i * h2.get_height()) + (h2.get_height() // 2)
+            
+            # Center the word horizontally at center_x
+            word_rect = word_surf.get_rect(center=(center_x, word_y))
+            display.blit(word_surf, word_rect)
+
+    box1_rect, box2_rect, box3_rect, box4_rect = boxes
 
     pygame.display.update()
     running = True
@@ -129,6 +160,8 @@ def main():
 def gameendmenu(display, winner_name):
     display.blit(bg_image, (0, 0))
     font = pygame.font.SysFont('trebuchet ms', 75, bold=True)
+    # Check if it was a draw or a win
+    msg = "It's a Draw!" if winner_name == "Draw" else f"{winner_name} wins!"
     text = font.render(f"{winner_name} wins!", True, Neonblue)
     text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//3))
     display.blit(text, text_rect)
@@ -220,7 +253,8 @@ def gameendmenu(display, winner_name):
                     main()
                     return
                 main()
-def sortlb(name,display):#define options for sorting draw the boxes, blit them 
+
+def sortlb(name,display):
     display.blit(bg_image, (0, 0))
     title_font = pygame.font.SysFont("trebuchet ms",60,bold=True)
     title = title_font.render(f"{name} LeaderBoard",True, White)
