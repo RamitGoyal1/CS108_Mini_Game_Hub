@@ -5,18 +5,7 @@ import pygame
 import time
 from pygame.locals import *
 import os
-
-#define design attributes
-Neon=np.array([57,255,20])
-Blue=np.array([0,0,255])
-Black=np.array([0,0,0])
-White=np.array([255,255,255])
-Red=np.array([255,0,0])
-Yellow=np.array([255,255,0])
-Green=np.array([0,255,0])
-DarkRed=np.array([139,0,0])
-DarkBlue=np.array([0,0,139])
-DarkGray=np.array([50,50,50])
+from design_attributes import * # imported design attributes
 
 #assign design attributes
 fill_colour=Blue
@@ -56,7 +45,7 @@ class Connect4(BoardGame): #children class
         self.cell_size=cell_size
         self.running=True
         self.last_move = None 
-        self.undo_rect = pygame.Rect( 80, windowsize[1] - 80, 140, 50) #box for undo button
+        self.undo_rect = pygame.Rect( 80, windowsize[1] - 80, 140, 50)
 
     def firstempty(self,colno):
         col = self.board[:,colno]
@@ -78,9 +67,9 @@ class Connect4(BoardGame): #children class
     def undo(self):
         if self.last_move:
             r, c = self.last_move 
-            self.board[r][c] = 0 #unmark board position
-            self.switch_turn() 
-            self.last_move = None #ensure no multiple undos
+            self.board[r][c] = 0 
+            self.switch_turn()
+            self.last_move = None 
 
     def won(self, display, r1, c1, r2, c2): #this function is called when someone wins used to draw winning line and win action (will call leaderboard.sh here later)
         start_pos = centerpos(r1, c1) #start of winning line
@@ -91,49 +80,25 @@ class Connect4(BoardGame): #children class
         self.winner = self.turn
         self.running = False
 
-        
-        font = pygame.font.SysFont(None, 70)
-        text = font.render(f"{winner_name} wins!", True, White, Black)
-        text_rect = text.get_rect(center=(windowsize[0]//2, windowsize[1]//2))
-        display.blit(text, text_rect)
-        pygame.display.update()
-        #udpate history.csv file 
-        with open('history.csv', 'a') as f:
-            f.write(f"{winner_name},{loser_name},{self.game_name},{datetime.date.today()}\n")
-        # run the bash script first
-        time.sleep(3)
-        os.system('bash hub/leaderboard.sh ConnectFour') #call the leaderboard script 
-        # we need to tell python to look one folder up for plot.py
-        import sys
-        sys.path.append("..") # this says "look in the parent folder too"
-        
-        try:
-            import plot
-            plot.show_stats()
-        except:
-            print("could not find or run plot.py")
-        return winner_name
-
         super().won(display, r1, c1, r2, c2) #common win actions like updating leaderboard and showing win message
     def check_win(self, display):
         b=np.array(self.board)==self.turn  
         
-        #horizontal
         winmatrix=b[:,0:4] & b[:,1:5] & b[:,2:6] & b[:,3:7] 
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0], c[0]+3)
-        #vertical 
+            
         winmatrix=b[0:4,:] & b[1:5,:] & b[2:6,:] & b[3:7,:]
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0]+3, c[0])
-        #diagonal   
+            
         winmatrix=b[0:4,0:4] & b[1:5,1:5] & b[2:6,2:6] & b[3:7,3:7]
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0]+3, c[0]+3)
-        #anti diagonal   
+            
         winmatrix=b[3:7,0:4] & b[2:6,1:5] & b[1:5,2:6] & b[0:4,3:7]
         if winmatrix.any(): 
             r, c = np.where(winmatrix)
