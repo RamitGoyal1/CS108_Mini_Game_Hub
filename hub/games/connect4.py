@@ -55,6 +55,8 @@ class Connect4(BoardGame): #children class
         super().__init__(p1,p2,7,7,"ConnectFour")
         self.cell_size=cell_size
         self.running=True
+        self.last_move = None 
+        self.undo_rect = pygame.Rect( 80, windowsize[1] - 80, 140, 50) #box for undo button
 
     def firstempty(self,colno):
         col = self.board[:,colno]
@@ -68,9 +70,17 @@ class Connect4(BoardGame): #children class
             pass
         index = self.firstempty(colno)
         self.board[index][colno]=self.turn #fill the board with the player's move
+        self.last_move = (index, colno) 
         pygame.draw.circle(display, p1_colour if self.turn==1 else p2_colour,centerpos(index,colno),radius) #update board display
         pygame.display.update()
         return
+
+    def undo(self):
+        if self.last_move:
+            r, c = self.last_move 
+            self.board[r][c] = 0 #unmark board position
+            self.switch_turn() 
+            self.last_move = None #ensure no multiple undos
 
     def won(self, display, r1, c1, r2, c2): #this function is called when someone wins used to draw winning line and win action (will call leaderboard.sh here later)
         start_pos = centerpos(r1, c1) #start of winning line
@@ -85,21 +95,22 @@ class Connect4(BoardGame): #children class
     def check_win(self, display):
         b=np.array(self.board)==self.turn  
         
+        #horizontal
         winmatrix=b[:,0:4] & b[:,1:5] & b[:,2:6] & b[:,3:7] 
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0], c[0]+3)
-            
+        #vertical 
         winmatrix=b[0:4,:] & b[1:5,:] & b[2:6,:] & b[3:7,:]
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0]+3, c[0])
-            
+        #diagonal   
         winmatrix=b[0:4,0:4] & b[1:5,1:5] & b[2:6,2:6] & b[3:7,3:7]
         if winmatrix.any():
             r, c = np.where(winmatrix)
             return self.won(display, r[0], c[0], r[0]+3, c[0]+3)
-            
+        #anti diagonal   
         winmatrix=b[3:7,0:4] & b[2:6,1:5] & b[1:5,2:6] & b[0:4,3:7]
         if winmatrix.any(): 
             r, c = np.where(winmatrix)
@@ -117,6 +128,7 @@ class Connect4(BoardGame): #children class
         
         title_font = pygame.font.SysFont("georgia", 60, bold=True)
         turn_font = pygame.font.SysFont("georgia", 40, italic=True)
+        button_font = pygame.font.SysFont("arial", 25, bold=True)
                 
         while(self.running):
             # 1. Clear screen with background image or solid color
@@ -132,6 +144,11 @@ class Connect4(BoardGame): #children class
             current_player = self.p1 if self.turn == 1 else self.p2
             turn_text = turn_font.render(f"Current Turn: {current_player}", True, DarkGray)
             display.blit(turn_text, (windowsize[0]//2 - turn_text.get_width()//2, 100))
+
+            pygame.draw.rect(display, DarkGray, self.undo_rect)
+            undo_text = button_font.render("UNDO", True, White)
+            text_rect = undo_text.get_rect(center=self.undo_rect.center)
+            display.blit(undo_text, text_rect)
 
             # Draw the game board rectangle
             pygame.draw.rect(display,rect,(topleft[0],topleft[1],boardsize[0],boardsize[1]))
@@ -164,11 +181,13 @@ class Connect4(BoardGame): #children class
                     return
                 elif self.running and event.type==pygame.MOUSEBUTTONDOWN:
                     mousepos=event.pos
-                    clicked_col = colno(mousepos)
-                    if clicked_col is not None:
-                        if self.firstempty(clicked_col) is not None:
-                            self.move(clicked_col,display)
-                            self.check_win(display)
+                    if self.undo_rect.collidepoint(mousepos):
+                        self.undo()
+                    else:
+                        clicked_col = colno(mousepos)
+                        if clicked_col is not None:
+                            if self.firstempty(clicked_col) is not None:
+                                self.move(clicked_col,display)
+                                self.check_win(display)
             
             pygame.display.update()
-        
