@@ -8,7 +8,7 @@ def show_stats():
 
     # try opening the file to read history
     try:
-        with open('history.csv', 'r') as f:
+        with open('hub/history.csv', 'r') as f:
             reader = csv.reader(f)
             for row in reader:
                 # row[0] is winner, row[2] is game name
